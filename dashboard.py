@@ -130,8 +130,13 @@ class KpiCard(QtWidgets.QFrame):
             self.valueLabel.setStyleSheet('color: {};'.format(color))
 
 
-class DataBoard(QtWidgets.QWidget):
-    """读数历史看板。"""
+class DataBoard(QtWidgets.QDialog):
+    """读数历史看板。
+
+    继承 QDialog 而非 QWidget：QDialog 是独立的顶层窗口，自带标题栏和
+    右上角关闭按钮；QWidget 传 parent 后只是一个内嵌面板，没有标题栏、
+    没有 X，用户点进去就退不出来。改成对话框后点 X 即正常关闭。
+    """
 
     def __init__(self, csv_dir, settings=None, parent=None):
         super().__init__(parent)
@@ -146,16 +151,6 @@ class DataBoard(QtWidgets.QWidget):
 
         self._build_ui()
         self.refresh_files(select_latest=True)
-
-    def closeEvent(self, event):
-        """点右上角 X 时真正关掉，而不是子窗口默认的隐藏。
-
-        看板是主窗口的子窗口（parent=self），QWidget 默认点 X 只是 hide，
-        窗口会残留、再次打开又复用同一个实例，表现成「关不掉 / 退不出去」。
-        这里改成关一次就干净退出，下次点「分析数据」重新创建。
-        """
-        self.deleteLater()
-        event.accept()
 
     # ---------------- 界面 ----------------
 

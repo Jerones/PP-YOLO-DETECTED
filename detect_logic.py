@@ -821,8 +821,9 @@ class UI_Logic_Window(QMainWindow):
                 from dashboard import DataBoard
                 self.board = DataBoard(data_dir('csv_data'),
                                        settings=self.settings, parent=self)
-                # 看板点 X 销毁后，把引用清空，否则下次点开复用已销毁的实例会崩溃
-                self.board.destroyed.connect(self._on_board_closed)
+                # 非模态 QDialog 点 X 只 hide 不销毁，靠 finished 信号清引用，
+                # 并在信号里 deleteLater 彻底释放，下次点开重建干净实例
+                self.board.finished.connect(self._on_board_closed)
             except Exception as exc:
                 QMessageBox.critical(self, "打开失败",
                                      "数据分析模块加载失败：{}".format(exc))
@@ -835,9 +836,16 @@ class UI_Logic_Window(QMainWindow):
         self.board.activateWindow()
         self._board_last_refresh = time.time()
 
-    def _on_board_closed(self):
-        """看板窗口被销毁后，清掉主窗口对它的引用。"""
-        self.board = None
+    def _on_board_closed(self, *_args):
+        """看板被关闭（点 X）后，清掉主窗口引用并彻底释放窗口。
+
+        QDialog 用 show() 打开时是非模态的，点 X 只是 hide，不会销毁，
+        所以这里手动 deleteLater；finished 信号在 hide 时就会发出，
+        因此引用能及时清空，下次点「分析数据」会重建新窗口。
+        """
+        if self.board is not None:
+            self.board.deleteLater()
+            self.board = None
 
     def closeEvent(self, event):
         """退出时停止线程并释放摄像头，否则下次启动会提示设备被占用。"""
