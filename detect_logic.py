@@ -821,6 +821,8 @@ class UI_Logic_Window(QMainWindow):
                 from dashboard import DataBoard
                 self.board = DataBoard(data_dir('csv_data'),
                                        settings=self.settings, parent=self)
+                # 看板点 X 销毁后，把引用清空，否则下次点开复用已销毁的实例会崩溃
+                self.board.destroyed.connect(self._on_board_closed)
             except Exception as exc:
                 QMessageBox.critical(self, "打开失败",
                                      "数据分析模块加载失败：{}".format(exc))
@@ -832,6 +834,10 @@ class UI_Logic_Window(QMainWindow):
         self.board.raise_()
         self.board.activateWindow()
         self._board_last_refresh = time.time()
+
+    def _on_board_closed(self):
+        """看板窗口被销毁后，清掉主窗口对它的引用。"""
+        self.board = None
 
     def closeEvent(self, event):
         """退出时停止线程并释放摄像头，否则下次启动会提示设备被占用。"""
@@ -848,6 +854,10 @@ class UI_Logic_Window(QMainWindow):
             self._scan.cancel()
             self._scan.wait(3000)
         self.grabber.stop_capture()
+        # 看板作为子窗口，主窗口退出时一起关掉
+        if self.board is not None:
+            self.board.close()
+            self.board = None
         super(UI_Logic_Window, self).closeEvent(event)
 
 

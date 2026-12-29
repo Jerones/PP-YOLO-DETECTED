@@ -147,6 +147,16 @@ class DataBoard(QtWidgets.QWidget):
         self._build_ui()
         self.refresh_files(select_latest=True)
 
+    def closeEvent(self, event):
+        """点右上角 X 时真正关掉，而不是子窗口默认的隐藏。
+
+        看板是主窗口的子窗口（parent=self），QWidget 默认点 X 只是 hide，
+        窗口会残留、再次打开又复用同一个实例，表现成「关不掉 / 退不出去」。
+        这里改成关一次就干净退出，下次点「分析数据」重新创建。
+        """
+        self.deleteLater()
+        event.accept()
+
     # ---------------- 界面 ----------------
 
     def _build_ui(self):
