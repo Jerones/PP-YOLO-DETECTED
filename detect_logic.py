@@ -140,11 +140,16 @@ class UI_Logic_Window(QMainWindow):
         self._rebuild_camera_combo()
         self.show_initial_image()
         self.ui.textBrowser.setHtml(
-            '<div style="color:#7C8899;font-size:10pt;padding-top:4px;">请选择左侧操作</div>'
-            '<div style="color:#3C4A5F;font-size:10pt;padding-top:12px;">'
-            '1. 导入图片后点击“图片检测”</div>'
-            '<div style="color:#3C4A5F;font-size:10pt;padding-top:6px;">'
-            '2. 或打开摄像头做实时读数</div>')
+            '<div style="color:#93A0B4;font-size:8.5pt;font-weight:600;'
+            'letter-spacing:1px;padding-top:2px;">使用引导</div>'
+            '<div style="color:#3C4A5F;font-size:10pt;padding-top:10px;'
+            'line-height:1.7;">'
+            '1. 点「导入图片」选一张表盘照片<br/>'
+            '2. 点「图片检测」得到读数</div>'
+            '<div style="color:#7C8899;font-size:9.5pt;padding-top:10px;'
+            'line-height:1.7;">'
+            '也可点「摄像头打开」进入实时读数，'
+            '检测结果与告警信息会显示在这里。</div>')
         self._sync_buttons()
         self.statusBar().showMessage("就绪")
 
@@ -187,7 +192,8 @@ class UI_Logic_Window(QMainWindow):
             if self.result2 is None:
                 self.show_initial_image()
             return
-        self.ui.label.setText("识别模型加载失败\n\n请检查 model 目录是否完整")
+        self.ui.label.setText(self._placeholder_html(
+            '识别模型加载失败', '请检查 model 目录是否完整'))
         self.statusBar().showMessage("模型加载失败")
         QMessageBox.critical(
             self, "启动失败",
@@ -196,7 +202,8 @@ class UI_Logic_Window(QMainWindow):
     def _set_model_busy_hint(self, busy):
         """加载期间给出可见提示：占位文字 + 状态栏 + 按钮置灰。"""
         if busy:
-            self.ui.label.setText("正在加载识别模型…\n\n约需 2 秒")
+            self.ui.label.setText(self._placeholder_html(
+                '正在加载识别模型…', '首次启动约需 2 秒，请稍候'))
             self.ui.textBrowser.setHtml(
                 '<div style="color:#7C8899;font-size:10pt;padding-top:4px;">'
                 '正在加载识别模型…</div>'
@@ -255,13 +262,30 @@ class UI_Logic_Window(QMainWindow):
         return super(UI_Logic_Window, self).eventFilter(obj, event)
 
     def show_initial_image(self):
-        """回到初始占位状态。用提示文字而非位图，避免小图放大后发虚。"""
+        """回到初始占位状态。用 HTML 占位（表盘符号 + 主次两行）而非位图，
+        避免小图放大后发虚，也比纯文字更有层次。"""
         self.result2 = None
         if getattr(self, '_model_ready', False):
-            self.ui.label.setText("请导入图片\n\n或打开摄像头")
+            self.ui.label.setText(self._placeholder_html(
+                '请导入图片', '或打开摄像头开始实时读数'))
         else:
             # 模型还没加载完时，占位文字顺便充当进度提示
-            self.ui.label.setText("正在加载识别模型…\n\n约需 2 秒")
+            self.ui.label.setText(self._placeholder_html(
+                '正在加载识别模型…', '首次启动约需 2 秒，请稍候'))
+
+    @staticmethod
+    def _placeholder_html(title, subtitle):
+        """图像区占位：居中表盘符号 + 主标题 + 副标题。
+
+        label 是深色衬底，文字用浅色；符号用大号让占位不再空洞。
+        """
+        return (
+            '<div style="line-height:1.5;">'
+            '<div style="font-size:40pt;color:#4A5568;">&#9678;</div>'
+            '<div style="font-size:13pt;color:#CBD5E1;font-weight:600;'
+            'padding-top:10px;">{}</div>'
+            '<div style="font-size:10pt;color:#64748B;padding-top:6px;">{}</div>'
+            '</div>'.format(title, subtitle))
 
     def _show_meters(self, meters, img_path=None):
         """把检测结果写入右侧信息栏。"""

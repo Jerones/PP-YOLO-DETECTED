@@ -213,7 +213,7 @@ class Ui_MainWindow(object):
         layout.addWidget(self.pushButton_new_window)
 
         layout.addSpacing(4)
-        self.label_section_alarm = self._section_label("告警")
+        self.label_section_alarm = self._section_label("告警", accent=True)
         layout.addWidget(self.label_section_alarm)
         # 开关直接留在界面上，不必进对话框；阈值另开设置窗口修改
         self.check_alarm = QtWidgets.QCheckBox(self.leftPanel)
@@ -250,6 +250,9 @@ class Ui_MainWindow(object):
         self.label.setAlignment(QtCore.Qt.AlignCenter)
         self.label.setMinimumSize(QSize(320, 240))
         self.label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        # 占位提示用 HTML 排版（图标符号 + 主次两行），需开启富文本；
+        # setPixmap 显示图片时富文本开关不影响渲染
+        self.label.setTextFormat(QtCore.Qt.RichText)
         layout.addWidget(self.label, 1)
 
     def _build_info_card(self):
@@ -274,10 +277,13 @@ class Ui_MainWindow(object):
 
     # ---------------- 控件工厂 ----------------
 
-    def _section_label(self, text):
+    def _section_label(self, text, accent=False):
         label = QtWidgets.QLabel(self.leftPanel)
         label.setObjectName("label_section")
         label.setText(text)
+        if accent:
+            # 告警分组用警示色点缀，提示这是需要留意的功能组
+            label.setProperty("accent", "true")
         return label
 
     def _make_button(self, name, primary=False):

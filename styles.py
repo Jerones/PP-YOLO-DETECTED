@@ -44,6 +44,11 @@ QMainWindow, #centralwidget {
     font-weight: 600;
     color: #93A0B4;
     padding-left: 2px;
+    padding-top: 2px;
+}
+/* 告警分组用警示色点缀 */
+#label_section[accent="true"] {
+    color: #C4673A;
 }
 #label_3, #label_4 {
     font-size: 10pt;
@@ -70,9 +75,9 @@ QPushButton:pressed {
     background-color: #E7EFFA;
 }
 QPushButton:disabled {
-    color: #AFB9C7;
-    background-color: #F8FAFC;
-    border-color: #EAEEF4;
+    color: #9AA5B4;
+    background-color: #F7F9FC;
+    border-color: #E6EBF2;
 }
 
 /* ---------- 主操作按钮 ---------- */
@@ -91,9 +96,9 @@ QPushButton[primary="true"]:pressed {
     border-color: #1156BA;
 }
 QPushButton[primary="true"]:disabled {
-    background-color: #A8C4EA;
-    border-color: #A8C4EA;
-    color: #F0F5FC;
+    background-color: #C7D9F1;
+    border-color: #C7D9F1;
+    color: #EEF4FC;
 }
 
 /* ---------- 图像显示区：深色衬底，突出检测框 ---------- */
